@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Icon } from '@iconify/react'
 import Link from '@/components/UI/LocaleLink'
@@ -48,51 +48,183 @@ function Block({ id, title, children }: { id: string; title: string; children: R
   )
 }
 
-/** Kartu brosur; disembunyikan bila gambarnya gagal dimuat (berkas hilang di storage). */
-function BrochureCard({ brochure, onPreview }: { brochure: AdmissionAttachment; onPreview: (file: AdmissionAttachment) => void }) {
+/** Kartu brosur: hanya gambar, latar blur dari brosur itu sendiri, hover memperlihatkan tombol perbesar. */
+function BrochureCard({
+  brochure,
+  index,
+  total,
+  onOpen,
+  onError,
+}: {
+  brochure: AdmissionAttachment
+  index: number
+  total: number
+  onOpen: () => void
+  onError: () => void
+}) {
   const { t } = useI18n()
-  const [failed, setFailed] = useState(false)
-  if (failed) return null
+  const a = t.akademik.admisi
+  const label = `${a.brochure} ${index + 1}`
 
   return (
     <li>
       <button
         type='button'
-        onClick={() => onPreview(brochure)}
-        aria-label={`${t.akademik.admisi.openBrochure}: ${brochure.name}`}
-        className='card card-hover group block w-full text-left'>
-        <div className='relative aspect-[3/4] bg-secondary dark:bg-white/5'>
+        onClick={onOpen}
+        aria-label={`${a.openBrochure}: ${label}`}
+        className='group relative block w-full overflow-hidden rounded-3xl bg-darkblue shadow-soft ring-1 ring-darkblue/[0.06] transition duration-500 hover:-translate-y-1 hover:shadow-lift focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary dark:ring-white/10'>
+        <div className='relative aspect-[3/4]'>
+          {/* Latar: brosur yang sama, diperbesar & diblur, mengisi ruang kosong di sekeliling brosur. */}
+          <Image src={brochure.url} alt='' aria-hidden fill unoptimized sizes='400px' className='scale-125 object-cover opacity-70 blur-2xl' />
+          <div className='absolute inset-0 bg-darkblue/20' />
           <Image
             src={brochure.url}
-            alt={brochure.name}
+            alt={label}
             fill
             unoptimized
-            sizes='(max-width: 640px) 100vw, 400px'
-            className='object-contain p-2'
-            onError={() => setFailed(true)}
+            sizes='(max-width: 640px) 100vw, 480px'
+            className='object-contain p-4 drop-shadow-2xl transition duration-700 ease-out group-hover:scale-[1.03] sm:p-5'
+            onError={onError}
           />
-          <span className='absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-darkblue opacity-0 shadow-soft transition group-hover:opacity-100'>
+          <div className='absolute inset-0 bg-gradient-to-t from-darkblue/70 via-transparent to-transparent opacity-0 transition duration-500 sm:group-hover:opacity-100' />
+          {total > 1 && (
+            <span className='absolute left-4 top-4 rounded-full bg-darkblue/60 px-3 py-1 text-xs font-semibold tracking-wide text-white backdrop-blur-md'>
+              {index + 1}/{total}
+            </span>
+          )}
+          {/* Mobile: ikon kecil di pojok agar tidak menutupi brosur; desktop: pil di tengah saat hover. */}
+          <span className='absolute bottom-4 right-4 flex h-10 items-center gap-2 rounded-full bg-white/95 px-2.5 text-sm font-semibold text-darkblue shadow-lift transition duration-500 sm:inset-x-0 sm:bottom-5 sm:right-auto sm:mx-auto sm:w-max sm:translate-y-3 sm:px-4 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100'>
             <Icon icon='tabler:zoom-in' width={18} aria-hidden />
+            <span className='hidden sm:inline'>{a.zoom}</span>
           </span>
         </div>
-        {(brochure.name || brochure.description) && (
-          <div className='border-t border-darkblue/[0.06] p-4 dark:border-white/10'>
-            {brochure.name && <p className='font-semibold !text-darkblue group-hover:!text-primary dark:!text-white'>{brochure.name}</p>}
-            {brochure.description && <p className='mt-1 text-sm'>{brochure.description}</p>}
-          </div>
-        )}
       </button>
     </li>
   )
 }
 
-function AdmissionContent({ wave, onPreview }: { wave: AdmissionWave; onPreview: (file: AdmissionAttachment) => void }) {
+/** Galeri pratinjau brosur: panah/geser untuk berpindah, Escape untuk menutup. */
+function BrochureGallery({
+  items,
+  index,
+  onChange,
+  onClose,
+}: {
+  items: AdmissionAttachment[]
+  index: number
+  onChange: (index: number) => void
+  onClose: () => void
+}) {
+  const { t } = useI18n()
+  const a = t.akademik.admisi
+  const [touchX, setTouchX] = useState<number | null>(null)
+  const many = items.length > 1
+  const go = useCallback((step: number) => onChange((index + step + items.length) % items.length), [index, items.length, onChange])
+  const current = items[index]
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+      if (many && event.key === 'ArrowRight') go(1)
+      if (many && event.key === 'ArrowLeft') go(-1)
+    }
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [go, many, onClose])
+
+  if (!current) return null
+
+  const navButton = 'flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20'
+
+  return (
+    <div
+      role='dialog'
+      aria-modal='true'
+      aria-label={`${a.brochure} ${index + 1}`}
+      onClick={onClose}
+      onTouchStart={(event) => setTouchX(event.touches[0].clientX)}
+      onTouchEnd={(event) => {
+        if (touchX === null || !many) return
+        const dx = event.changedTouches[0].clientX - touchX
+        if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1)
+        setTouchX(null)
+      }}
+      className='fixed inset-0 z-[80] flex flex-col bg-darkblue/95 backdrop-blur-xl'>
+      <div className='flex items-center justify-between gap-4 px-4 py-4 text-white sm:px-6' onClick={(event) => event.stopPropagation()}>
+        <span className='text-sm font-semibold tracking-wide text-white/80'>{many ? `${index + 1} / ${items.length}` : a.brochure}</span>
+        <div className='flex items-center gap-2'>
+          <a href={current.url} target='_blank' rel='noopener noreferrer' aria-label={a.openOriginal} title={a.openOriginal} className={navButton}>
+            <Icon icon='tabler:external-link' width={20} aria-hidden />
+          </a>
+          <button type='button' onClick={onClose} aria-label={a.closePreview} className={navButton}>
+            <Icon icon='tabler:x' width={22} aria-hidden />
+          </button>
+        </div>
+      </div>
+
+      <div className='relative flex min-h-0 flex-1 items-center justify-center px-4 pb-6 sm:px-20'>
+        <div key={current.url} className='relative h-full w-full max-w-4xl animate-[fadeIn_.25s_ease-out]' onClick={(event) => event.stopPropagation()}>
+          <Image src={current.url} alt={`${a.brochure} ${index + 1}`} fill unoptimized sizes='100vw' className='object-contain drop-shadow-2xl' />
+        </div>
+        {many && (
+          <>
+            <button
+              type='button'
+              onClick={(event) => {
+                event.stopPropagation()
+                go(-1)
+              }}
+              aria-label={a.previous}
+              className={`${navButton} absolute left-3 top-1/2 hidden -translate-y-1/2 sm:flex`}>
+              <Icon icon='tabler:chevron-left' width={24} aria-hidden />
+            </button>
+            <button
+              type='button'
+              onClick={(event) => {
+                event.stopPropagation()
+                go(1)
+              }}
+              aria-label={a.next}
+              className={`${navButton} absolute right-3 top-1/2 hidden -translate-y-1/2 sm:flex`}>
+              <Icon icon='tabler:chevron-right' width={24} aria-hidden />
+            </button>
+          </>
+        )}
+      </div>
+
+      {many && (
+        <div className='flex justify-center gap-2 pb-6' onClick={(event) => event.stopPropagation()}>
+          {items.map((item, i) => (
+            <button
+              key={item.url}
+              type='button'
+              onClick={() => onChange(i)}
+              aria-label={`${a.brochure} ${i + 1}`}
+              aria-current={i === index ? 'true' : undefined}
+              className={`h-2 rounded-full transition-all ${i === index ? 'w-8 bg-sec-yellow' : 'w-2 bg-white/40 hover:bg-white/70'}`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function AdmissionContent({ wave }: { wave: AdmissionWave }) {
   const { lang, t, date } = useI18n()
+  // Brosur yang gagal dimuat (berkas hilang di storage) dikeluarkan dari grid dan galeri.
+  const [failed, setFailed] = useState<string[]>([])
+  const [preview, setPreview] = useState<number | null>(null)
+  const brochures = wave.brochures.filter((b) => !failed.includes(b.url))
   const a = t.akademik.admisi
   const range = [date(wave.registrationStart, DAY), date(wave.registrationEnd, DAY)].filter(Boolean).join(' – ')
 
   const sections = [
-    wave.brochures.length > 0 && { id: 'brosur', label: a.brochures },
+    brochures.length > 0 && { id: 'brosur', label: a.brochures },
     wave.requirements.length > 0 && { id: 'persyaratan', label: a.requirements },
     wave.procedures.length > 0 && { id: 'prosedur', label: a.procedures },
     range && { id: 'jadwal', label: a.schedule },
@@ -129,11 +261,18 @@ function AdmissionContent({ wave, onPreview }: { wave: AdmissionWave; onPreview:
           </p>
         )}
 
-        {wave.brochures.length > 0 && (
+        {brochures.length > 0 && (
           <Block id='brosur' title={a.brochuresTitle}>
-            <ul className='grid grid-cols-1 gap-6 sm:grid-cols-2'>
-              {wave.brochures.map((brochure) => (
-                <BrochureCard key={brochure.url} brochure={brochure} onPreview={onPreview} />
+            <ul className={`grid grid-cols-1 gap-6 sm:gap-8 ${brochures.length > 1 ? 'sm:grid-cols-2' : 'max-w-md'}`}>
+              {brochures.map((brochure, i) => (
+                <BrochureCard
+                  key={brochure.url}
+                  brochure={brochure}
+                  index={i}
+                  total={brochures.length}
+                  onOpen={() => setPreview(i)}
+                  onError={() => setFailed((prev) => [...prev, brochure.url])}
+                />
               ))}
             </ul>
           </Block>
@@ -244,6 +383,10 @@ function AdmissionContent({ wave, onPreview }: { wave: AdmissionWave; onPreview:
             {a.updated} {date(wave.updatedAt, DAY)}.
           </p>
         )}
+
+        {preview !== null && brochures[preview] && (
+          <BrochureGallery items={brochures} index={preview} onChange={setPreview} onClose={() => setPreview(null)} />
+        )}
       </div>
     </div>
   )
@@ -256,7 +399,6 @@ const AdmisiPage = () => {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const [state, setState] = useState<{ waves: AdmissionWave[]; error: boolean } | null>(null)
-  const [preview, setPreview] = useState<AdmissionAttachment | null>(null)
 
   // Semua gelombang penerimaan dari CMS (Akademik → Penerimaan); yang paling relevan lebih dulu.
   useEffect(() => {
@@ -268,18 +410,6 @@ const AdmisiPage = () => {
       active = false
     }
   }, [lang])
-
-  // Pratinjau brosur: Escape menutup, halaman tidak ikut ter-scroll.
-  useEffect(() => {
-    if (!preview) return
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setPreview(null)
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = ''
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [preview])
 
   const waves = state?.waves ?? []
   // Gelombang dipilih lewat ?gelombang={id}; bawaan: yang paling relevan (sedang dibuka / berikutnya).
@@ -389,30 +519,11 @@ const AdmisiPage = () => {
                 })}
               </div>
             )}
-            <AdmissionContent wave={wave} onPreview={setPreview} />
+            <AdmissionContent key={wave.id} wave={wave} />
           </>
         )}
       </div>
 
-      {preview && (
-        <div
-          role='dialog'
-          aria-modal='true'
-          aria-label={preview.name}
-          onClick={() => setPreview(null)}
-          className='fixed inset-0 z-[80] flex items-center justify-center bg-darkblue/85 p-4 backdrop-blur-sm'>
-          <button
-            type='button'
-            onClick={() => setPreview(null)}
-            aria-label={a.closePreview}
-            className='absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20'>
-            <Icon icon='tabler:x' width={22} aria-hidden />
-          </button>
-          <div className='relative h-[85vh] w-full max-w-4xl' onClick={(event) => event.stopPropagation()}>
-            <Image src={preview.url} alt={preview.name} fill unoptimized sizes='100vw' className='object-contain' />
-          </div>
-        </div>
-      )}
     </main>
   )
 }
