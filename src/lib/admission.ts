@@ -90,18 +90,10 @@ function isImage(file: Row): boolean {
   return str(file.file_type).startsWith('image/') || IMAGE_FILE.test(str(file.file_path))
 }
 
-/** true bila berkas bisa diakses (berkas yang hilang di storage tidak ditampilkan sebagai tautan rusak). */
-async function isReachable(url: string): Promise<boolean> {
-  try {
-    const response = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(4000) })
-    return response.ok
-  } catch {
-    return false
-  }
-}
-
-async function buildWave(row: Row, files: Row[]): Promise<AdmissionWave> {
-  const candidates = files
+function buildWave(row: Row, files: Row[]): AdmissionWave {
+  // Tanpa pengecekan HEAD: /storage API tidak mengirim header CORS, sehingga fetch dari browser
+  // selalu gagal. Gambar yang rusak disembunyikan oleh komponen (onError).
+  const attachments = files
     .filter((f) => str(f.file_path) && f.is_active !== false)
     .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0))
     .map((f) => ({
@@ -114,8 +106,6 @@ async function buildWave(row: Row, files: Row[]): Promise<AdmissionWave> {
         description: str(f.description) || null,
       },
     }))
-  const reachable = await Promise.all(candidates.map((c) => isReachable(c.attachment.url)))
-  const attachments = candidates.filter((_, i) => reachable[i])
 
   const start = str(row.registration_start)
   const end = str(row.registration_end)
@@ -166,6 +156,6 @@ export async function getAdmissions(): Promise<AdmissionWave[]> {
   ])
   const rows = (admissions.data ?? []).filter((row) => row.is_active !== false)
   const allFiles = files.data ?? []
-  const waves = await Promise.all(rows.map((row) => buildWave(row, allFiles.filter((f) => f.admission_id === row.id))))
+  const waves = rows.map((row) => buildWave(row, allFiles.filter((f) => f.admission_id === row.id)))
   return waves.sort(waveOrder)
 }

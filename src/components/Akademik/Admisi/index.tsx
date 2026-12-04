@@ -48,6 +48,44 @@ function Block({ id, title, children }: { id: string; title: string; children: R
   )
 }
 
+/** Kartu brosur; disembunyikan bila gambarnya gagal dimuat (berkas hilang di storage). */
+function BrochureCard({ brochure, onPreview }: { brochure: AdmissionAttachment; onPreview: (file: AdmissionAttachment) => void }) {
+  const { t } = useI18n()
+  const [failed, setFailed] = useState(false)
+  if (failed) return null
+
+  return (
+    <li>
+      <button
+        type='button'
+        onClick={() => onPreview(brochure)}
+        aria-label={`${t.akademik.admisi.openBrochure}: ${brochure.name}`}
+        className='card card-hover group block w-full text-left'>
+        <div className='relative aspect-[3/4] bg-secondary dark:bg-white/5'>
+          <Image
+            src={brochure.url}
+            alt={brochure.name}
+            fill
+            unoptimized
+            sizes='(max-width: 640px) 100vw, 400px'
+            className='object-contain p-2'
+            onError={() => setFailed(true)}
+          />
+          <span className='absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-darkblue opacity-0 shadow-soft transition group-hover:opacity-100'>
+            <Icon icon='tabler:zoom-in' width={18} aria-hidden />
+          </span>
+        </div>
+        {(brochure.name || brochure.description) && (
+          <div className='border-t border-darkblue/[0.06] p-4 dark:border-white/10'>
+            {brochure.name && <p className='font-semibold !text-darkblue group-hover:!text-primary dark:!text-white'>{brochure.name}</p>}
+            {brochure.description && <p className='mt-1 text-sm'>{brochure.description}</p>}
+          </div>
+        )}
+      </button>
+    </li>
+  )
+}
+
 function AdmissionContent({ wave, onPreview }: { wave: AdmissionWave; onPreview: (file: AdmissionAttachment) => void }) {
   const { lang, t, date } = useI18n()
   const a = t.akademik.admisi
@@ -95,33 +133,7 @@ function AdmissionContent({ wave, onPreview }: { wave: AdmissionWave; onPreview:
           <Block id='brosur' title={a.brochuresTitle}>
             <ul className='grid grid-cols-1 gap-6 sm:grid-cols-2'>
               {wave.brochures.map((brochure) => (
-                <li key={brochure.url}>
-                  <button
-                    type='button'
-                    onClick={() => onPreview(brochure)}
-                    aria-label={`${a.openBrochure}: ${brochure.name}`}
-                    className='card card-hover group block w-full text-left'>
-                    <div className='relative aspect-[3/4] bg-secondary dark:bg-white/5'>
-                      <Image
-                        src={brochure.url}
-                        alt={brochure.name}
-                        fill
-                        unoptimized
-                        sizes='(max-width: 640px) 100vw, 400px'
-                        className='object-contain p-2'
-                      />
-                      <span className='absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-darkblue opacity-0 shadow-soft transition group-hover:opacity-100'>
-                        <Icon icon='tabler:zoom-in' width={18} aria-hidden />
-                      </span>
-                    </div>
-                    {(brochure.name || brochure.description) && (
-                      <div className='border-t border-darkblue/[0.06] p-4 dark:border-white/10'>
-                        {brochure.name && <p className='font-semibold !text-darkblue group-hover:!text-primary dark:!text-white'>{brochure.name}</p>}
-                        {brochure.description && <p className='mt-1 text-sm'>{brochure.description}</p>}
-                      </div>
-                    )}
-                  </button>
-                </li>
+                <BrochureCard key={brochure.url} brochure={brochure} onPreview={onPreview} />
               ))}
             </ul>
           </Block>
