@@ -14,6 +14,8 @@ type PageHeaderProps = {
   /** Label terakhir breadcrumb (mis. judul berita). */
   currentLabel?: string
   image?: string
+  /** Isi tambahan di bawah deskripsi (mis. status & tombol aksi). */
+  children?: ReactNode
 }
 
 const toLabel = (labels: Record<string, string>, href: string, segment: string) =>
@@ -23,7 +25,7 @@ const toLabel = (labels: Record<string, string>, href: string, segment: string) 
     .replace(/\b\w/g, (l) => l.toUpperCase())
 
 /** Banner judul halaman dalam yang seragam: latar navy, foto kampus samar, dan breadcrumb. */
-const PageHeader = ({ title, description, eyebrow, currentLabel, image }: PageHeaderProps) => {
+const PageHeader = ({ title, description, eyebrow, currentLabel, image, children }: PageHeaderProps) => {
   const { t } = useI18n()
   const pathname = useCurrentPath()
   const segments = pathname.split('/').filter(Boolean)
@@ -79,6 +81,7 @@ const PageHeader = ({ title, description, eyebrow, currentLabel, image }: PageHe
           )}
           <h1 className='!text-white text-3xl md:text-5xl'>{title}</h1>
           {description && <p className='mt-5 max-w-2xl text-base text-white/75 md:text-lg'>{description}</p>}
+          {children && <div className='mt-8'>{children}</div>}
         </div>
       </div>
     </div>
