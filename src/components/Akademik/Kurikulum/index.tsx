@@ -3,6 +3,7 @@
 import PageHeader from '@/components/UI/PageHeader'
 import { useEffect, useMemo, useState } from 'react'
 import { apiFetch } from '@/lib/api'
+import { toHtml } from '@/lib/site-content'
 import { useI18n } from '@/i18n/I18nProvider'
 
 type Course = {
@@ -305,9 +306,11 @@ const KurikulumPage = () => {
                   )}
 
                   {curriculum.description && (
-                    <p className="max-w-2xl mx-auto mt-3 text-sm text-gray-500 dark:text-gray-400">
-                      {curriculum.description}
-                    </p>
+                    // Deskripsi dari editor CMS berupa HTML (mis. <p>…</p>), bukan teks biasa.
+                    <div
+                      className="max-w-2xl mx-auto mt-3 space-y-2 text-sm text-gray-500 dark:text-gray-400 [&_p]:text-sm"
+                      dangerouslySetInnerHTML={{ __html: toHtml(curriculum.description) }}
+                    />
                   )}
                 </div>
 
