@@ -28,7 +28,7 @@ export interface PublicationPage {
 }
 
 /** Kategori yang dikenal fisip-api (urutan tampil filter). */
-export const PUBLICATION_CATEGORIES = ['jurnal', 'artikel', 'buku', 'laporan', 'dokumen'] as const
+export const PUBLICATION_CATEGORIES = ['jurnal', 'artikel', 'buku', 'laporan', 'dokumen', 'hki'] as const
 
 export const PUBLICATIONS_PER_PAGE = 10
 

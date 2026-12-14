@@ -382,7 +382,7 @@ const en: Dictionary = {
     search: 'Search',
     all: 'All',
     categoryLabel: 'Publication category',
-    categories: { jurnal: 'Journal', artikel: 'Article', buku: 'Book', laporan: 'Report', dokumen: 'Document' },
+    categories: { jurnal: 'Journal', artikel: 'Article', buku: 'Book', laporan: 'Report', dokumen: 'Document', hki: 'IPR' },
     found: 'publications',
     foundFor: 'for',
     clear: 'Clear filters',

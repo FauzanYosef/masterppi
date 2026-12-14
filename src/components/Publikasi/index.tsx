@@ -26,6 +26,7 @@ const CATEGORY_ICON: Record<string, string> = {
   buku: 'tabler:book',
   laporan: 'tabler:report-analytics',
   dokumen: 'tabler:file-text',
+  hki: 'tabler:certificate',
 }
 
 /** Satu publikasi dalam daftar: sampul/ikon, kategori & tahun, judul, penulis, terbitan, cuplikan abstrak. */

@@ -382,7 +382,7 @@ const id = {
     search: 'Cari',
     all: 'Semua',
     categoryLabel: 'Kategori publikasi',
-    categories: { jurnal: 'Jurnal', artikel: 'Artikel', buku: 'Buku', laporan: 'Laporan', dokumen: 'Dokumen' } as Record<string, string>,
+    categories: { jurnal: 'Jurnal', artikel: 'Artikel', buku: 'Buku', laporan: 'Laporan', dokumen: 'Dokumen', hki: 'HKI' } as Record<string, string>,
     found: 'publikasi',
     foundFor: 'untuk',
     clear: 'Hapus filter',
