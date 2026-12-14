@@ -14,10 +14,22 @@ services:
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://magisterppi.uinsgd.ac.id}
         NEXT_IMAGE_UNOPTIMIZED: ${NEXT_IMAGE_UNOPTIMIZED:-false}
     environment:
-      # Bila API berjalan sebagai container di server yang sama, isi dengan nama container-nya.
-      INTERNAL_API_URL: ${INTERNAL_API_URL:-https://api-fisip.uinsgd.ac.id}
+      # API berjalan sebagai container (fisip-api) di server yang sama. Dari dalam server, Node gagal
+      # memverifikasi sertifikat HTTPS alamat publik (rantai intermediate tidak dikirim), sehingga
+      # detail berita/publikasi 404 dan sitemap kosong. Runtime memakai jaringan Docker seperti MAP.
+      # Saat build tetap alamat publik (build tidak berada di jaringan compose).
+      INTERNAL_API_URL: ${RUNTIME_INTERNAL_API_URL:-http://fisip-api:3001}
       # Sama dengan REVALIDATE_SECRET di fisip-api; supaya perubahan CMS langsung tampil.
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:-}
     ports:
       - "${WEB_PORT:-3002}:3000"
+    networks:
+      - default
+      - api
     restart: unless-stopped
+
+networks:
+  # Jaringan milik container fisip-api, agar http://fisip-api:3001 terjangkau dari mppi-web.
+  api:
+    name: api-fisipuinsgdacid_default
+    external: true
