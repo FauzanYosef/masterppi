@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Link from '@/components/UI/LocaleLink'
 import { useCurrentPath } from '@/i18n/I18nProvider'
 import { NavLinkType } from '@/types/navlink'
+import { isPathWithin } from '@/i18n/nav'
 
 const Chevron = ({ open }: { open: boolean }) => (
   <svg
@@ -18,9 +19,9 @@ const HeaderLink: React.FC<{ item: NavLinkType }> = ({ item }) => {
   const [submenuOpen, setSubmenuOpen] = useState(false)
   const path = useCurrentPath()
 
-  const isActive = item.submenu ? item.submenu.some((sub) => sub.href === path) : path === item.href
+  const isActive = item.submenu ? item.submenu.some((sub) => isPathWithin(path, sub.href)) : isPathWithin(path, item.href)
 
-  const linkClass = `relative flex items-center gap-1 rounded-full px-4 py-2 text-[15px] font-medium transition-colors ${
+  const linkClass = `relative flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-medium transition-colors 2xl:px-4 ${
     isActive
       ? 'text-primary bg-primary/[0.07] dark:text-white dark:bg-white/10'
       : 'text-darkblue/80 hover:text-primary hover:bg-primary/[0.05] dark:text-white/80 dark:hover:text-white dark:hover:bg-white/10'

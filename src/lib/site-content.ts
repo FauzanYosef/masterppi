@@ -59,6 +59,7 @@ export const DEFAULT_NAVIGATION: NavLinkType[] = [
       { label: 'Admisi Pendidikan', href: '/akademik/admisi' },
     ],
   },
+  { label: 'Publikasi', href: '/publikasi' },
   { label: 'Berita', href: '/berita' },
 ]
 

@@ -2,17 +2,18 @@ import { useState } from 'react'
 import Link from '@/components/UI/LocaleLink'
 import { useCurrentPath } from '@/i18n/I18nProvider'
 import { NavLinkType } from '@/types/navlink'
+import { isPathWithin } from '@/i18n/nav'
 
 const MobileHeaderLink: React.FC<{ item: NavLinkType; onNavigate?: () => void }> = ({ item, onNavigate }) => {
   const path = useCurrentPath()
-  const hasActiveChild = item.submenu?.some((sub) => sub.href === path) ?? false
+  const hasActiveChild = item.submenu?.some((sub) => isPathWithin(path, sub.href)) ?? false
   const [submenuOpen, setSubmenuOpen] = useState(hasActiveChild)
 
   const baseClass =
     'flex w-full items-center justify-between rounded-xl px-4 py-3 text-base font-medium transition-colors'
 
   if (!item.submenu) {
-    const active = item.href === path
+    const active = isPathWithin(path, item.href)
     return (
       <Link
         href={item.href}

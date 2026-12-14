@@ -5,6 +5,10 @@ import Link from '@/components/UI/LocaleLink'
 import { useCurrentPath, useI18n } from '@/i18n/I18nProvider'
 import type { ReactNode } from 'react'
 import { getImgPath } from '@/lib/paths'
+import { DEFAULT_NAVIGATION } from '@/lib/site-content'
+
+/** Grup menu tanpa halaman sendiri (mis. /profil): tampil sebagai teks di breadcrumb. */
+const MENU_GROUPS = new Set(DEFAULT_NAVIGATION.filter((item) => item.submenu).map((item) => item.href))
 
 type PageHeaderProps = {
   title: ReactNode
@@ -67,8 +71,12 @@ const PageHeader = ({ title, description, eyebrow, currentLabel, image, children
                   <span aria-current='page' className='line-clamp-1 font-medium text-white'>
                     {crumb.label}
                   </span>
-                ) : (
+                ) : MENU_GROUPS.has(crumb.href) ? (
                   <span>{crumb.label}</span>
+                ) : (
+                  <Link href={crumb.href} className='transition hover:text-white'>
+                    {crumb.label}
+                  </Link>
                 )}
               </li>
             ))}

@@ -61,11 +61,11 @@ const Header: React.FC = () => {
           ? 'border-b border-darkblue/[0.06] bg-white/85 shadow-soft backdrop-blur-xl dark:border-white/10 dark:bg-darklight/85'
           : 'border-b border-transparent bg-white/70 backdrop-blur-md dark:bg-darklight/60'
       }`}>
-      <div className={`container flex items-center justify-between gap-6 transition-all duration-300 ${sticky ? 'h-[72px]' : 'h-[88px]'}`}>
+      <div className={`container flex items-center justify-between gap-4 transition-all 2xl:gap-6 duration-300 ${sticky ? 'h-[72px]' : 'h-[88px]'}`}>
         <Logo compact={sticky} />
 
         <nav aria-label={t.header.mainNav} className='hidden xl:block'>
-          <ul className='flex items-center gap-1'>
+          <ul className='flex items-center gap-0.5 2xl:gap-1'>
             {navlink.map((item) => (
               <HeaderLink key={item.href + item.label} item={item} />
             ))}
@@ -74,9 +74,6 @@ const Header: React.FC = () => {
 
         <div className='flex items-center gap-3'>
           <LanguageSwitcher />
-          <Link href={CONTACT_HREF} className='btn-primary hidden xl:inline-flex !py-2.5'>
-            {t.header.contact}
-          </Link>
           <button
             onClick={() => setNavbarOpen(true)}
             className='flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full border border-darkblue/10 transition hover:border-primary/40 hover:bg-secondary xl:hidden dark:border-white/20'

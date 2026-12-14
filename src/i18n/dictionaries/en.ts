@@ -35,6 +35,7 @@ const en: Dictionary = {
     '/akademik/panduan': 'Academic Guidelines',
     '/akademik/kegiatan': 'Academic Events',
     '/akademik/admisi': 'Admissions',
+    '/publikasi': 'Publications',
     '/berita': 'News',
   },
 
@@ -164,6 +165,11 @@ const en: Dictionary = {
       title: 'New Student Admissions',
       description:
         'Requirements, procedure, schedule, and fees for admission to the Master Program in Islamic Political Thought.',
+    },
+    publikasi: {
+      title: 'Publications',
+      description:
+        'Scholarly work by faculty and students of the Master Program in Islamic Political Thought: journal articles, books, research reports, and academic documents.',
     },
   },
 
@@ -367,6 +373,35 @@ const en: Dictionary = {
     empty: 'No news yet',
     emptyHint: 'There are no news or updates to show yet.',
     fallbackExcerpt: 'Read the full story.',
+  },
+
+  publikasi: {
+    eyebrow: 'Research & Publications',
+    searchLabel: 'Search publications',
+    searchPlaceholder: 'Search by title, author, or journal…',
+    search: 'Search',
+    all: 'All',
+    categoryLabel: 'Publication category',
+    categories: { jurnal: 'Journal', artikel: 'Article', buku: 'Book', laporan: 'Report', dokumen: 'Document' },
+    found: 'publications',
+    foundFor: 'for',
+    clear: 'Clear filters',
+    loadError: 'Failed to load publications',
+    empty: 'No publications yet',
+    emptyHint: 'Publications by faculty and students will appear here.',
+    noResult: 'No matching publications',
+    noResultHint: 'Try another keyword or clear the filters.',
+    authors: 'Authors',
+    year: 'Year',
+    venue: 'Journal / Publisher',
+    doi: 'DOI',
+    abstract: 'Abstract',
+    openSource: 'Open Publication',
+    openDoi: 'View DOI',
+    detail: 'View details',
+    back: 'All Publications',
+    notFound: 'Publication not found',
+    coverAlt: 'Publication cover',
   },
 
   detail: {

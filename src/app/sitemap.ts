@@ -8,6 +8,7 @@ export const dynamic = 'force-dynamic'
 const STATIC_PATHS = [
   '/',
   '/berita',
+  '/publikasi',
   '/profil/sejarah',
   '/profil/program',
   '/profil/lulusan',
@@ -30,9 +31,10 @@ interface Row {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [articles, events] = await Promise.all([
+  const [articles, events, publications] = await Promise.all([
     getServerApi<{ data?: Row[] }>('/api/articles?limit=200'),
     getServerApi<{ data?: Row[] }>('/api/events?limit=200'),
+    getServerApi<{ data?: Row[] }>('/api/publications?limit=100'),
   ])
 
   // Setiap halaman tercantum dalam semua bahasa, masing-masing dengan tautan hreflang ke versi lainnya.
@@ -49,5 +51,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...STATIC_PATHS.flatMap((path) => entries(path)),
     ...(articles?.data ?? []).flatMap((row) => entries(`/berita/${row.slug}`, row)),
     ...(events?.data ?? []).flatMap((row) => entries(`/akademik/kegiatan/${row.slug}`, row)),
+    ...(publications?.data ?? []).flatMap((row) => entries(`/publikasi/${row.slug}`, row)),
   ]
 }

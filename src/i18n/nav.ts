@@ -15,3 +15,12 @@ export function localizeNav(items: NavLinkType[], lang: Locale, t: Dictionary): 
     submenu: item.submenu?.map((sub) => ({ ...sub, label: label(sub.href, sub.label) })),
   }))
 }
+
+/**
+ * true bila `path` adalah halaman `href` itu sendiri atau turunannya
+ * (mis. /publikasi/judul-artikel ada di bawah menu /publikasi). Beranda hanya cocok persis.
+ */
+export function isPathWithin(path: string, href: string): boolean {
+  if (href === '/') return path === '/'
+  return path === href || path.startsWith(`${href}/`)
+}

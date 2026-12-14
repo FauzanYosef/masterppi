@@ -38,6 +38,7 @@ const id = {
     '/akademik/panduan': 'Panduan Akademik',
     '/akademik/kegiatan': 'Kegiatan Akademik',
     '/akademik/admisi': 'Admisi Pendidikan',
+    '/publikasi': 'Publikasi',
     '/berita': 'Berita',
   } as Record<string, string>,
 
@@ -164,6 +165,11 @@ const id = {
       title: 'Pendaftaran Mahasiswa Baru',
       description:
         'Persyaratan, prosedur, jadwal, dan biaya pendaftaran Program Magister Pemikiran Politik Islam.',
+    },
+    publikasi: {
+      title: 'Publikasi',
+      description:
+        'Karya ilmiah dosen dan mahasiswa Program Magister Pemikiran Politik Islam: artikel jurnal, buku, laporan penelitian, dan dokumen akademik.',
     },
   },
 
@@ -367,6 +373,35 @@ const id = {
     empty: 'Belum ada berita',
     emptyHint: 'Belum tersedia berita atau informasi untuk ditampilkan.',
     fallbackExcerpt: 'Baca informasi selengkapnya mengenai berita ini.',
+  },
+
+  publikasi: {
+    eyebrow: 'Riset & Publikasi',
+    searchLabel: 'Cari publikasi',
+    searchPlaceholder: 'Cari judul, penulis, atau jurnal…',
+    search: 'Cari',
+    all: 'Semua',
+    categoryLabel: 'Kategori publikasi',
+    categories: { jurnal: 'Jurnal', artikel: 'Artikel', buku: 'Buku', laporan: 'Laporan', dokumen: 'Dokumen' } as Record<string, string>,
+    found: 'publikasi',
+    foundFor: 'untuk',
+    clear: 'Hapus filter',
+    loadError: 'Gagal memuat publikasi',
+    empty: 'Belum ada publikasi',
+    emptyHint: 'Publikasi dosen dan mahasiswa akan tampil di sini.',
+    noResult: 'Tidak ada publikasi yang cocok',
+    noResultHint: 'Coba kata kunci lain atau hapus filter.',
+    authors: 'Penulis',
+    year: 'Tahun terbit',
+    venue: 'Jurnal / Penerbit',
+    doi: 'DOI',
+    abstract: 'Abstrak',
+    openSource: 'Buka Publikasi',
+    openDoi: 'Lihat DOI',
+    detail: 'Lihat detail',
+    back: 'Semua Publikasi',
+    notFound: 'Publikasi tidak ditemukan',
+    coverAlt: 'Sampul publikasi',
   },
 
   detail: {
