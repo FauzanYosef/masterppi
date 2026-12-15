@@ -18,6 +18,8 @@ type GalleryItem = {
   cover_image?: string | null
   event_title?: string | null
   event_slug?: string | null
+  article_title?: string | null
+  article_slug?: string | null
 }
 
 type GalleriesResponse = {
@@ -65,9 +67,13 @@ const Gallery = () => {
                 />
               ))
             : gallery.slice(0, 5).map((item, i) => {
-                // Galeri dari agenda memakai judul agenda dan menautkan ke halaman agenda tersebut.
-                const displayTitle = item.event_title || item.title
-                const href = item.event_slug ? `/akademik/kegiatan/${item.event_slug}` : null
+                // Galeri dari agenda/berita memakai judul sumbernya dan menautkan ke halaman tersebut.
+                const displayTitle = item.event_title || item.article_title || item.title
+                const href = item.event_slug
+                  ? `/akademik/kegiatan/${item.event_slug}`
+                  : item.article_slug
+                    ? `/berita/${item.article_slug}`
+                    : null
                 const content = (
                   <>
                     {item.cover_image ? (
